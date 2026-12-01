@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_NAME="我的Launchpad"
+APP_NAME="MyLaunchpad"
 BIN="MyLaunchpad"
 VERSION="1.0.0"
 APP="$APP_NAME.app"

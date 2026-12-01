@@ -13,7 +13,7 @@ Please open an [Issue](../../issues) and pick the matching template (Bug report 
 To get debug output, launch the app with an environment variable. It prints log lines beginning with `[LP]`:
 
 ```bash
-LP_DEBUG=1 "./我的Launchpad.app/Contents/MacOS/MyLaunchpad"
+LP_DEBUG=1 "./MyLaunchpad.app/Contents/MacOS/MyLaunchpad"
 ```
 
 ## Submitting a pull request
