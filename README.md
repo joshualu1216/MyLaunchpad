@@ -1,4 +1,4 @@
-# MyLaunchpad 
+# MyLaunchpad (我的Launchpad)
 
 A Launchpad replacement for macOS. It lives in the menu bar and offers a full-screen app grid with pages, search, folders, a hot corner, a global shortcut, and customizable backgrounds and animations. On macOS 26 and later it can use the Liquid Glass effect.
 
@@ -33,7 +33,7 @@ A Launchpad replacement for macOS. It lives in the menu bar and offers a full-sc
 ### Option 1: Build from source (recommended)
 
 ```bash
-git clone https://github.com/JoshuaLu/MyLaunchpad.git
+git clone https://github.com/joshualu1216/MyLaunchpad.git
 cd MyLaunchpad
 ./build.sh --install
 ```
@@ -124,7 +124,7 @@ LP_DEBUG=1 "/Applications/我的Launchpad.app/Contents/MacOS/MyLaunchpad"
 
 ## AI Assistance Disclosure
 
-Most of this project's code was **written with the help of AI**. [JoshuaLu](https://github.com/JoshuaLu) provided the requirements and direction and worked iteratively with **Claude**, an AI assistant made by Anthropic, which wrote and revised the code and drafted the documentation.
+Most of this project's code was **written with the help of AI**. [JoshuaLu](https://github.com/joshualu1216) provided the requirements and direction and worked iteratively with **Claude**, an AI assistant made by Anthropic, which wrote and revised the code and drafted the documentation.
 
 This means:
 
@@ -156,7 +156,7 @@ Released under the [MIT License](LICENSE). Copyright (c) 2026 JoshuaLu and contr
 **安裝：**
 
 ```bash
-git clone https://github.com/JoshuaLu/MyLaunchpad.git
+git clone https://github.com/joshualu1216/MyLaunchpad.git
 cd MyLaunchpad
 ./build.sh --install      # 加上 --universal 可同時支援 Apple Silicon 與 Intel
 ```
