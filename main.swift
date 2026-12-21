@@ -528,8 +528,18 @@ struct OverlayView: View {
                 }
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(.top, screenInsets.top + 26).padding(.trailing, 48)
+                .padding(.top, screenInsets.top + 26).padding(.trailing, 48 + 34 + 10)   // 讓出右邊齒輪的位置
             }
+            // 設定按鈕：彈出和選單列圖示相同的設定選單（位置要和 interactiveRects 一致）
+            Button { delegate.popUpSettings() } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 15, weight: .medium)).foregroundColor(.white.opacity(0.85))
+                    .frame(width: 34, height: 34)
+                    .glass(in: Circle())
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .padding(.top, screenInsets.top + 28).padding(.trailing, 48)
             if let id = store.openFolder {
                 Color.black.opacity(0.35)
                     .onTapGesture { withAnimation(spring) { store.openFolder = nil } }
@@ -1196,8 +1206,10 @@ final class Launchpad: NSObject {
             let w = CGFloat(ui.pageCount) * 20 + 50
             r.append(NSRect(x: (m.W - w) / 2, y: m.H - (28 + screenInsets.bottom) - 46, width: w, height: 56))
         }
+        // 右上角設定按鈕（34×34，距右邊 48、距上方 28，四周多留 6 點）
+        r.append(NSRect(x: m.W - 48 - 34 - 6, y: screenInsets.top + 28 - 6, width: 46, height: 46))
         if store.editing {
-            r.append(NSRect(x: m.W - 48 - 120, y: screenInsets.top + 26 - 8, width: 130, height: 54))
+            r.append(NSRect(x: m.W - (48 + 34 + 10) - 120, y: screenInsets.top + 26 - 8, width: 130, height: 54))
         }
         return r
     }
@@ -1443,8 +1455,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             m.addItem(parent)
         }
         let ud = UserDefaults.standard
-        add("顯示 Launchpad（⌃⌥空白鍵）", #selector(showFromMenu), to: menu)
-        menu.addItem(.separator())
+        if !isShown {   // 已經顯示時不需要這一項（從畫面裡的設定按鈕打開選單時）
+            add("顯示 Launchpad（⌃⌥空白鍵）", #selector(showFromMenu), to: menu)
+            menu.addItem(.separator())
+        }
         add("啟用熱角", #selector(toggleHotCorner), on: ud.bool(forKey: Pref.hotCorner), to: menu)
         add("移到其他角落時關閉", #selector(toggleCloseOther), on: ud.bool(forKey: Pref.closeOther), to: menu)
         submenu("熱角位置", ["左上角", "右上角", "左下角", "右下角"].enumerated().map {
@@ -1464,6 +1478,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("登入時自動啟動", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled, to: menu)
         menu.addItem(.separator())
         add("結束", #selector(quit), to: menu)
+    }
+
+    /// 從全螢幕畫面右上角的齒輪按鈕彈出設定選單（內容與選單列圖示的選單相同）
+    func popUpSettings() {
+        let m = NSMenu()
+        menuNeedsUpdate(m)
+        let x = window.frame.maxX - 48 - m.size.width            // 選單右緣對齊齒輪右緣
+        let y = window.frame.maxY - (screenInsets.top + 28 + 34 + 6)   // 齒輪正下方
+        m.popUp(positioning: nil, at: NSPoint(x: x, y: y), in: nil)   // in: nil → 螢幕座標
     }
 
     @objc func showFromMenu() { DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.show() } }

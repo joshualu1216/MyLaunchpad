@@ -94,3 +94,33 @@ Raycast、Alfred 屬於鍵盤式啟動器，沒有格狀畫面，不是直接對
 - [Showing settings from macOS menu bar items（steipete.me）](https://steipete.me/posts/2025/showing-settings-from-macos-menu-bar-items/)
 - [Loop 的相關議題：隱藏圖示後無法開設定](https://git.tdem.in/MrKai77/Loop/issues/345)
 - [SaneBar 更新紀錄（再次開啟即可進設定）](https://raw.githubusercontent.com/sane-apps/SaneBar/main/CHANGELOG.md)
+
+---
+
+## 7. 後續進展（2026-12-21）
+
+### 7.1 全螢幕畫面裡加設定按鈕
+- **現況**：`OverlayView`（約第 511 行）只有搜尋框、頁面圓點、編輯模式才有的「完成」按鈕，**沒有設定按鈕**。
+- **可行**：在 `OverlayView` 放齒輪按鈕，點下去在原地彈出現有的設定選單（選單內容與動作已寫好，可重用）。
+- **注意事項**：
+  - 新按鈕的位置必須加進 `interactiveRects()`（約第 1190 行），否則點擊會被當成「點空白處關閉」。
+  - 畫面有「App 失去焦點就關閉」的機制（約第 1345 行），選單彈出時是否觸發要實測。
+- **已實作（2026-12-22，使用者允許修改 `main.swift`）**：
+  - 全螢幕畫面右上角新增齒輪按鈕（`OverlayView`），點下去在按鈕正下方彈出與選單列圖示相同的設定選單（新方法 `AppDelegate.popUpSettings()`）。
+  - 編輯模式的「完成」按鈕往左移，讓出齒輪的位置。
+  - 齒輪的點擊區域已加進 `interactiveRects()`。
+  - 畫面已經顯示時，選單裡不再出現「顯示 Launchpad」這一項。
+  - **驗證**：在暫存資料夾編譯通過。**尚未在實機上操作過**：選單彈出時畫面會不會被「失去焦點就關閉」的機制關掉、選單位置是否正確，都需要實際點一次確認。
+
+### 7.2 App 圖標
+- 使用者選定 **C 深色玻璃**。
+- 草稿與三個版本都在 `icon-draft/`；定稿放在 `assets/`（`AppIcon.icns`、`AppIcon-1024.png`）。
+- 新增 `build-with-icon.sh`：內部呼叫原本的 `build.sh`（沒有修改），再放入圖標、補上 `CFBundleIconFile`、重新簽名。支援 `--universal` 與 `--install`。
+- **驗證**：在暫存資料夾複製一份專案建置，確認 `Info.plist` 有 `CFBundleIconFile = AppIcon`、`Resources/AppIcon.icns` 存在、`codesign --verify` 通過。
+- **未驗證**：沒有真的在 Finder 裡看到圖標（用 `qlmanage` 產生縮圖時卡住，已中止）。
+- 這個 App 沒有 Dock 圖示，所以圖標只會出現在 Finder、Applications 資料夾、Spotlight 與「登入項目」。
+- 選單列的小圖示仍是系統內建的格子符號，尚未更換。
+
+### 7.3 附帶發現
+- `build.sh` 在 git 裡的檔案權限是 `100644`（沒有執行權限），所以 README 寫的 `./build.sh --install` 會出現 `Permission denied`，需要改用 `bash build.sh`，或對檔案執行 `chmod +x`／`git update-index --chmod=+x`。這是既有檔案，依指示沒有修改。
+- README 說安裝後的 App 叫 `我的Launchpad.app`，但 `build.sh` 實際產生的是 `MyLaunchpad.app`，兩邊名稱不一致。
