@@ -986,8 +986,10 @@ final class Launchpad: NSObject {
         let g = CAAnimationGroup()
         g.animations = [tr, op]
         g.duration = d
+        // 關閉也要用「結尾減速」的曲線：easeIn 在最後一格速度最快，
+        // 內容會從約三成不透明度直接消失，看起來像閃一下
         g.timingFunction = show ? CAMediaTimingFunction(controlPoints: 0.16, 1, 0.3, 1)
-                                : CAMediaTimingFunction(name: .easeIn)
+                                : CAMediaTimingFunction(name: .easeOut)
         layer.add(g, forKey: "pop")
     }
 
@@ -1345,7 +1347,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             lp.animateContent(show: false, duration: d)
             NSAnimationContext.runAnimationGroup({ ctx in
                 ctx.duration = d
-                ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)   // 結尾減速，避免最後一格突然消失
                 self.window.animator().alphaValue = 0
             }, completionHandler: {
                 if !self.isShown { self.window.orderOut(nil) }
